@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0f14">
+<title>برنامج التحول · 6 أشهر</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg:#0d0f14; --s1:#161b24; --s2:#1e2535; --s3:#252d3d;
+  --a1:#38bdf8; --a2:#818cf8; --a3:#34d399;
+  --w:#fbbf24; --d:#f87171;
+  --tx:#f0f6ff; --mu:#7a8ba0; --br:rgba(255,255,255,0.07);
+}
+html,body { height:100%; background:var(--bg); color:var(--tx); font-family:'Cairo',sans-serif; overflow:hidden; }
+::-webkit-scrollbar { display:none; }
+
+/* ── Layout ── */
+#app { display:flex; flex-direction:column; height:100vh; max-width:430px; margin:0 auto; }
+#screens { flex:1; overflow:hidden; position:relative; }
+.screen { position:absolute; inset:0; overflow-y:auto; padding-bottom:72px; display:none; }
+.screen.active { display:block; }
+
+/* ── Bottom Nav ── */
+#nav {
+  display:flex; background:var(--s1);
+  border-top:1px solid var(--br); flex-shrink:0;
+  padding-bottom:env(safe-area-inset-bottom,4px);
+}
+.nav-btn {
+  flex:1; display:flex; flex-direction:column; align-items:center;
+  padding:10px 4px 6px; cursor:pointer; color:var(--mu);
+  transition:color .2s; gap:3px; background:none; border:none;
+  font-family:'Cairo',sans-serif; position:relative;
+}
+.nav-btn.active { color:var(--a1); }
+.nav-btn .nav-icon { font-size:22px; line-height:1; }
+.nav-btn .nav-label { font-size:10px; font-weight:700; }
+.nav-btn .nav-bar {
+  position:absolute; bottom:0; width:32px; height:2px;
+  background:var(--a1); border-radius:2px; opacity:0;
+}
+.nav-btn.active .nav-bar { opacity:1; }
+
+/* ── Hero ── */
+.hero {
+  background:linear-gradient(135deg,var(--s1),var(--s2));
+  padding:24px 16px 18px;
+  border-bottom:1px solid var(--br);
+}
+.hero-badge { font-size:10px; color:var(--a1); font-weight:800; letter-spacing:2px; margin-bottom:6px; }
+.hero-title { font-size:26px; font-weight:900; line-height:1.2; margin-bottom:4px; }
+.hero-title span { color:var(--a1); }
+.hero-sub { font-size:12px; color:var(--mu); }
+
+/* ── Stats grid ── */
+.stat-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; padding:14px 16px 0; }
+.stat-card {
+  background:var(--s1); border-radius:16px; padding:14px 8px;
+  text-align:center; border:1px solid var(--br);
+}
+.stat-icon { font-size:18px; margin-bottom:4px; }
+.stat-val { font-size:22px; font-weight:900; }
+.stat-lbl { font-size:10px; color:var(--mu); margin-top:2px; }
+
+/* ── Generic card ── */
+.card {
+  background:var(--s1); border:1px solid var(--br);
+  border-radius:18px; padding:16px; margin:10px 16px 0;
+}
+.card2 { background:var(--s2); }
+
+/* ── Tag ── */
+.tag {
+  display:inline-block; border-radius:6px; font-size:10px;
+  font-weight:800; padding:3px 10px; margin-bottom:10px; letter-spacing:.5px;
+}
+
+/* ── Alert box ── */
+.alert-box {
+  border-radius:14px; padding:12px 14px;
+  margin:10px 16px 0; font-size:12px; color:var(--mu); line-height:1.65;
+}
+.alert-title { font-weight:800; margin-bottom:5px; }
+
+/* ── Macro bar ── */
+.macro-row { margin-bottom:12px; }
+.macro-hd { display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; }
+.macro-lbl { font-weight:700; }
+.macro-track { height:8px; background:var(--s2); border-radius:50px; overflow:hidden; }
+.macro-fill { height:100%; border-radius:50px; }
+
+/* ── Meal card ── */
+.meal-card {
+  background:var(--s1); border:1px solid var(--br);
+  border-radius:16px; padding:14px 16px; margin:8px 16px 0;
+  position:relative;
+}
+.meal-card.hi { background:var(--s2); }
+.meal-time { font-size:10px; color:var(--mu); margin-bottom:2px; }
+.meal-name { font-size:14px; font-weight:800; margin-bottom:8px; }
+.meal-cal { position:absolute; top:14px; left:16px; font-size:12px; font-weight:800; color:var(--a1); }
+.chips { display:flex; flex-wrap:wrap; gap:5px; }
+.chip {
+  background:var(--s3); border:1px solid var(--br);
+  border-radius:6px; padding:3px 9px; font-size:11px; color:var(--mu);
+}
+.meal-note { font-size:10px; font-weight:600; margin-top:7px; }
+.meal-training {
+  background:linear-gradient(90deg,rgba(56,189,248,.12),transparent);
+  border-right:3px solid var(--a1); border-radius:12px;
+  padding:12px 14px; margin:8px 16px 0;
+  display:flex; align-items:center; gap:10px;
+}
+.meal-sleep {
+  background:rgba(129,140,248,.08); border-radius:12px;
+  padding:10px 14px; margin:8px 16px 0;
+  display:flex; align-items:center; gap:10px;
+  font-size:12px; color:var(--mu);
+}
+
+/* ── Day row ── */
+.day-row {
+  display:flex; align-items:center; gap:10px;
+  padding:11px 0; border-bottom:1px solid var(--br);
+}
+.day-row:last-child { border-bottom:none; }
+.dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.day-name { width:60px; font-weight:800; font-size:13px; flex-shrink:0; }
+.day-info { flex:1; }
+.day-type { font-size:12px; font-weight:700; }
+.day-detail { font-size:11px; color:var(--mu); }
+.day-dur { font-size:11px; color:var(--mu); flex-shrink:0; }
+
+/* ── Exercise tabs ── */
+.tabs {
+  display:flex; gap:6px; padding:4px 16px 0;
+  overflow-x:auto; scrollbar-width:none;
+}
+.tab {
+  flex-shrink:0; padding:7px 16px; border-radius:20px;
+  border:1px solid var(--br); background:transparent;
+  color:var(--mu); font-size:12px; font-weight:700;
+  cursor:pointer; font-family:'Cairo',sans-serif;
+  transition:all .2s;
+}
+.tab.active { background:rgba(56,189,248,.15); border-color:rgba(56,189,248,.5); color:var(--a1); }
+.ex-section { margin:12px 16px 0; }
+.ex-title { font-size:11px; font-weight:800; letter-spacing:.5px; margin-bottom:8px; }
+.ex-row {
+  display:flex; align-items:center; gap:10px;
+  background:var(--s2); border-radius:12px;
+  padding:10px 12px; margin-bottom:7px;
+}
+.ex-name { font-size:13px; font-weight:700; }
+.ex-detail { font-size:11px; color:var(--mu); }
+.ex-badge {
+  border-radius:5px; font-size:9px; font-weight:800;
+  padding:2px 7px; white-space:nowrap; flex-shrink:0;
+}
+
+/* ── Timeline ── */
+.tl-wrap { position:relative; padding-right:30px; margin:0 16px; }
+.tl-line {
+  position:absolute; right:10px; top:0; bottom:0; width:2px;
+  background:linear-gradient(to bottom,var(--a1),var(--a2),var(--a3));
+}
+.tl-item { position:relative; padding-bottom:22px; padding-right:24px; }
+.tl-dot {
+  position:absolute; right:-3px; top:4px;
+  width:14px; height:14px; border-radius:50%;
+  border:2px solid var(--bg);
+}
+.tl-month { font-size:10px; font-weight:800; margin-bottom:2px; }
+.tl-target { font-size:15px; font-weight:900; margin-bottom:4px; }
+.tl-loss {
+  display:inline-block; border-radius:5px; font-size:9px;
+  font-weight:800; padding:2px 7px; margin-bottom:6px;
+}
+.tl-desc { font-size:12px; color:var(--mu); line-height:1.6; }
+
+/* ── Supplement row ── */
+.sup-row {
+  display:flex; align-items:center; gap:10px;
+  background:var(--s2); border-radius:12px;
+  padding:10px 12px; margin:0 16px 7px;
+}
+.sup-icon { font-size:22px; width:32px; text-align:center; }
+.sup-name { font-size:13px; font-weight:700; }
+.sup-dose { font-size:11px; color:var(--mu); }
+
+/* ── Bar chart ── */
+.bar-chart { display:flex; justify-content:space-between; align-items:flex-end; height:70px; margin-bottom:8px; }
+.bar-col { display:flex; flex-direction:column; align-items:center; gap:4px; }
+.bar-lbl { font-size:9px; color:var(--mu); }
+.bar { width:28px; border-radius:4px 4px 0 0; opacity:.85; }
+.bar-xlbl { display:flex; justify-content:space-between; font-size:9px; color:var(--mu); }
+
+/* ── GERD accordion ── */
+.accordion-hd {
+  display:flex; justify-content:space-between; align-items:center; cursor:pointer;
+}
+.accordion-body { margin-top:10px; }
+.accordion-body div { margin-bottom:6px; }
+
+/* ── Calc grid ── */
+.calc-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.calc-item { background:var(--s3); border-radius:10px; padding:10px 12px; }
+.calc-item-lbl { font-size:10px; color:var(--mu); margin-bottom:3px; }
+.calc-item-val { font-size:14px; font-weight:900; }
+
+/* ── Section header ── */
+.sec-hd { font-size:20px; font-weight:900; padding:20px 16px 4px; }
+.sec-sub { font-size:12px; color:var(--mu); padding:0 16px 12px; }
+
+/* ── Utility ── */
+.mt8 { margin-top:8px; }
+.mb16 { margin-bottom:16px; }
+.px16 { padding:0 16px; }
+strong { color:var(--tx); }
+.hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="screens">
+
+    <!-- ══════════ SCREEN 0: HOME ══════════ -->
+    <div class="screen active" id="s0">
+
+      <div class="hero">
+        <div class="hero-badge">برنامج التحول الجسدي · 6 أشهر</div>
+        <div class="hero-title">خطة الـ <span>20 كيلو</span><br>الذكية</div>
+        <div class="hero-sub">مخصصة للركبة · المريء · الحفاظ على العضلات</div>
+      </div>
+
+      <!-- Stats row 1 -->
+      <div class="stat-grid">
+        <div class="stat-card" style="border-top:2px solid var(--a1)">
+          <div class="stat-icon">⚖️</div>
+          <div class="stat-val" style="color:var(--a1)">120</div>
+          <div class="stat-lbl">الوزن (كجم)</div>
+        </div>
+        <div class="stat-card" style="border-top:2px solid var(--a3)">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-val" style="color:var(--a3)">100</div>
+          <div class="stat-lbl">الهدف (كجم)</div>
+        </div>
+        <div class="stat-card" style="border-top:2px solid var(--a2)">
+          <div class="stat-icon">💪</div>
+          <div class="stat-val" style="color:var(--a2)">45</div>
+          <div class="stat-lbl">عضلات (كجم)</div>
+        </div>
+      </div>
+      <!-- Stats row 2 -->
+      <div class="stat-grid" style="padding-top:8px">
+        <div class="stat-card" style="border-top:2px solid var(--w)">
+          <div class="stat-icon">📊</div>
+          <div class="stat-val" style="color:var(--w)">34%</div>
+          <div class="stat-lbl">الدهون</div>
+        </div>
+        <div class="stat-card" style="border-top:2px solid var(--a1)">
+          <div class="stat-icon">📏</div>
+          <div class="stat-val" style="color:var(--a1)">181</div>
+          <div class="stat-lbl">الطول (سم)</div>
+        </div>
+        <div class="stat-card" style="border-top:2px solid var(--mu)">
+          <div class="stat-icon">🎂</div>
+          <div class="stat-val" style="color:var(--mu)">41</div>
+          <div class="stat-lbl">العمر</div>
+        </div>
+      </div>
+
+      <!-- Calorie calc -->
+      <div class="card card2" style="margin-top:12px">
+        <div class="tag" style="background:rgba(56,189,248,.15);color:var(--a1)">الحسابات الدقيقة – طول 181 سم</div>
+        <div class="calc-grid">
+          <div class="calc-item"><div class="calc-item-lbl">BMR</div><div class="calc-item-val" style="color:var(--a1)">2,131 سعرة</div></div>
+          <div class="calc-item"><div class="calc-item-lbl">TDEE</div><div class="calc-item-val" style="color:var(--a2)">2,980 سعرة</div></div>
+          <div class="calc-item"><div class="calc-item-lbl">هدف السعرات</div><div class="calc-item-val" style="color:var(--a3)">2,100 سعرة</div></div>
+          <div class="calc-item"><div class="calc-item-lbl">العجز اليومي</div><div class="calc-item-val" style="color:var(--w)">~900 سعرة</div></div>
+        </div>
+      </div>
+
+      <!-- Medical -->
+      <div class="alert-box" style="background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25)">
+        <div class="alert-title" style="color:var(--w)">⚕️ ملاحظات طبية يراعيها البرنامج</div>
+        <div><strong>ارتجاع المريء:</strong> وجبات صغيرة، لا أكل قبل النوم بـ3 ساعات، تجنب الحمضيات والمقلي.</div>
+        <div style="margin-top:5px"><strong>خشونة الركبة:</strong> كارديو منخفض الصدمات فقط، تعزيز عضلات الفخذ لحماية المفصل.</div>
+      </div>
+
+      <!-- Daily schedule -->
+      <div class="alert-box" style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.2);margin-bottom:12px">
+        <div class="alert-title" style="color:var(--a3)">⏰ جدولك اليومي</div>
+        5:30 ص وجبة خفيفة (اختيارية) ← 6:00 ص التمرين ← 7:15 ص إفطار غني ← 10:30 وجبة ← 1:30 م غداء ← 4:30 م وجبة عصر ← 7:30 م عشاء ← 11:00 م نوم
+      </div>
+
+    </div><!-- /s0 -->
+
+    <!-- ══════════ SCREEN 1: NUTRITION ══════════ -->
+    <div class="screen" id="s1">
+
+      <div class="sec-hd">🥗 الخطة الغذائية</div>
+      <div class="sec-sub">2,100 سعرة · مُكيّفة لارتجاع المريء</div>
+
+      <!-- Macros -->
+      <div class="card">
+        <div class="tag" style="background:rgba(52,211,153,.15);color:var(--a3)">توزيع الماكرو اليومي</div>
+        <div class="macro-row">
+          <div class="macro-hd"><span class="macro-lbl">بروتين</span><span style="color:var(--mu)">200 جم · 800 سعرة</span></div>
+          <div class="macro-track"><div class="macro-fill" style="width:38%;background:linear-gradient(90deg,var(--a1),#60a5fa)"></div></div>
+        </div>
+        <div class="macro-row">
+          <div class="macro-hd"><span class="macro-lbl">كربوهيدرات</span><span style="color:var(--mu)">200 جم · 800 سعرة</span></div>
+          <div class="macro-track"><div class="macro-fill" style="width:38%;background:linear-gradient(90deg,var(--w),#fb923c)"></div></div>
+        </div>
+        <div class="macro-row" style="margin-bottom:0">
+          <div class="macro-hd"><span class="macro-lbl">دهون</span><span style="color:var(--mu)">55 جم · 500 سعرة</span></div>
+          <div class="macro-track"><div class="macro-fill" style="width:24%;background:linear-gradient(90deg,var(--a3),#6ee7b7)"></div></div>
+        </div>
+      </div>
+
+      <!-- GERD accordion -->
+      <div class="alert-box" style="background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25)">
+        <div class="accordion-hd" onclick="toggleAccordion(this)">
+          <span class="alert-title" style="color:var(--w);margin-bottom:0">⚠️ قواعد ارتجاع المريء</span>
+          <span style="color:var(--w);font-size:16px">▼</span>
+        </div>
+        <div class="accordion-body hidden">
+          <div><span style="color:var(--d);font-weight:700">🚫 تجنب:</span> القهوة · الحامض · الطماطم · الشوكولاتة · المقلي · البهارات الحارة · الغازيات</div>
+          <div><span style="color:var(--w);font-weight:700">🕐 توقيت:</span> لا أكل قبل النوم بأقل من 3 ساعات. لا استلقاء مباشر بعد الأكل.</div>
+          <div><span style="color:var(--a3);font-weight:700">✅ مسموح:</span> الزنجبيل · الشوفان · الموز · البطاطا · زيت الزيتون · الخضار المطبوخة</div>
+          <div><span style="color:var(--a1);font-weight:700">💧 ماء:</span> 3 لترات يومياً. اشرب بين الوجبات وليس معها.</div>
+        </div>
+      </div>
+
+      <!-- Fasted training note -->
+      <div class="alert-box" style="background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.2)">
+        🌙 <strong style="color:var(--a1)">التمرين الصباحي الصائم:</strong>
+        المعدة شبه فارغة عند الاستيقاظ — مفيد لارتجاع المريء ويدعم حرق الدهون. الوجبة قبل التمرين اختيارية تماماً.
+      </div>
+
+      <!-- Meal 1 -->
+      <div class="meal-card">
+        <div style="border-right:3px solid var(--w);padding-right:10px">
+          <div class="meal-time">⏰ 5:30 ص – قبل التمرين</div>
+          <div class="meal-name">⚡ وجبة ما قبل التمرين <span style="font-size:9px;color:var(--w)">(اختيارية)</span></div>
+          <div class="chips"><span class="chip">تمرتان</span><span class="chip">أو موزة صغيرة</span><span class="chip">كوب ماء دافئ</span></div>
+          <div class="meal-note" style="color:var(--w)">💡 إذا أحسست بارتجاع تجاهلها وتمرن صائماً</div>
+        </div>
+        <div class="meal-cal">~100</div>
+      </div>
+
+      <!-- Training block -->
+      <div class="meal-training">
+        <div style="font-size:24px">🏋️</div>
+        <div>
+          <div style="font-weight:800;color:var(--a1);font-size:14px">وقت التمرين · 6:00 – 7:00 ص</div>
+          <div style="font-size:11px;color:var(--mu)">اشرب ماءً كافياً أثناء التمرين</div>
+        </div>
+      </div>
+
+      <!-- Meal 2 - highlighted -->
+      <div class="meal-card hi">
+        <div style="border-right:3px solid var(--a3);padding-right:10px">
+          <div class="meal-time">⏰ 7:15 – 7:45 ص – بعد التمرين مباشرة</div>
+          <div class="meal-name">💪 الإفطار + ما بعد التمرين <span style="font-size:9px;color:var(--a3)">(الأهم)</span></div>
+          <div class="chips">
+            <span class="chip">واي بروتين 40جم</span><span class="chip">شوفان نصف كوب</span>
+            <span class="chip">موزة متوسطة</span><span class="chip">3 بيضات مسلوقة</span>
+          </div>
+          <div class="meal-note" style="color:var(--a3)">⚡ نافذة الأنابولية – الأهم في اليوم</div>
+        </div>
+        <div class="meal-cal">~550</div>
+      </div>
+
+      <!-- Meal 3 -->
+      <div class="meal-card">
+        <div style="border-right:3px solid var(--a2);padding-right:10px">
+          <div class="meal-time">⏰ 10:30 ص</div>
+          <div class="meal-name">🍎 وجبة منتصف الصباح</div>
+          <div class="chips"><span class="chip">100جم جبن قريش</span><span class="chip">تفاحة أو كمثرى</span><span class="chip">30جم مكسرات</span></div>
+        </div>
+        <div class="meal-cal">~200</div>
+      </div>
+
+      <!-- Meal 4 -->
+      <div class="meal-card">
+        <div style="border-right:3px solid var(--w);padding-right:10px">
+          <div class="meal-time">⏰ 1:30 م</div>
+          <div class="meal-name">🍗 الغداء</div>
+          <div class="chips">
+            <span class="chip">200جم دجاج مشوي</span><span class="chip">نصف كوب أرز بني</span>
+            <span class="chip">سلطة خضراء</span><span class="chip">ملعقة زيت زيتون</span>
+          </div>
+          <div class="meal-note" style="color:var(--w)">⚠️ تجنب البهارات الحارة</div>
+        </div>
+        <div class="meal-cal">~550</div>
+      </div>
+
+      <!-- Meal 5 -->
+      <div class="meal-card">
+        <div style="border-right:3px solid var(--a1);padding-right:10px">
+          <div class="meal-time">⏰ 4:30 م</div>
+          <div class="meal-name">🥜 وجبة العصر</div>
+          <div class="chips"><span class="chip">شريحة خبز أسمر</span><span class="chip">زبدة فول سوداني</span><span class="chip">أو تونا خفيفة</span></div>
+        </div>
+        <div class="meal-cal">~200</div>
+      </div>
+
+      <!-- Meal 6 -->
+      <div class="meal-card">
+        <div style="border-right:3px solid var(--a2);padding-right:10px">
+          <div class="meal-time">⏰ 7:30 – 8:00 م · قبل النوم بـ3 ساعات</div>
+          <div class="meal-name">🌙 العشاء <span style="font-size:9px;color:var(--w)">(آخر وجبة)</span></div>
+          <div class="chips">
+            <span class="chip">150جم سمك / تونا مشوي</span><span class="chip">خضار على البخار</span><span class="chip">بدون نشويات</span>
+          </div>
+          <div class="meal-note" style="color:var(--w)">⏰ النوم الساعة 11 م على الأقل</div>
+        </div>
+        <div class="meal-cal">~200</div>
+      </div>
+
+      <!-- Sleep -->
+      <div class="meal-sleep" style="margin-bottom:8px">
+        <div style="font-size:22px">😴</div>
+        <div><strong style="color:var(--a2)">النوم 11:00 م</strong> · رأس السرير مرفوع 15 سم لتقليل ارتجاع المريء ليلاً</div>
+      </div>
+
+    </div><!-- /s1 -->
+
+    <!-- ══════════ SCREEN 2: TRAINING ══════════ -->
+    <div class="screen" id="s2">
+
+      <div class="sec-hd">🏋️ البرنامج التدريبي</div>
+      <div class="sec-sub">التمرين 6:00 ص · 5 أيام أسبوعياً · منخفض الصدمات</div>
+
+      <!-- Weekly -->
+      <div class="card">
+        <div class="tag" style="background:rgba(56,189,248,.15);color:var(--a1)">الجدول الأسبوعي</div>
+        <div class="day-row">
+          <div class="dot" style="background:var(--a1)"></div>
+          <div class="day-name">الأحد</div>
+          <div class="day-info"><div class="day-type" style="color:var(--a1)">قوة</div><div class="day-detail">صدر + ظهر</div></div>
+          <div class="day-dur">60 د</div>
+        </div>
+        <div class="day-row">
+          <div class="dot" style="background:var(--a3)"></div>
+          <div class="day-name">الاثنين</div>
+          <div class="day-info"><div class="day-type" style="color:var(--a3)">كارديو</div><div class="day-detail">دراجة / سباحة</div></div>
+          <div class="day-dur">45 د</div>
+        </div>
+        <div class="day-row">
+          <div class="dot" style="background:var(--a1)"></div>
+          <div class="day-name">الثلاثاء</div>
+          <div class="day-info"><div class="day-type" style="color:var(--a1)">قوة</div><div class="day-detail">أرجل + كتف</div></div>
+          <div class="day-dur">60 د</div>
+        </div>
+        <div class="day-row">
+          <div class="dot" style="background:var(--mu)"></div>
+          <div class="day-name">الأربعاء</div>
+          <div class="day-info"><div class="day-type" style="color:var(--mu)">راحة نشطة</div><div class="day-detail">مشي + تمدد</div></div>
+          <div class="day-dur">30 د</div>
+        </div>
+        <div class="day-row">
+          <div class="dot" style="background:var(--a1)"></div>
+          <div class="day-name">الخميس</div>
+          <div class="day-info"><div class="day-type" style="color:var(--a1)">قوة</div><div class="day-detail">ذراعين + كور</div></div>
+          <div class="day-dur">55 د</div>
+        </div>
+        <div class="day-row">
+          <div class="dot" style="background:var(--d)"></div>
+          <div class="day-name">الجمعة</div>
+          <div class="day-info"><div class="day-type" style="color:var(--d)">راحة كاملة 🎯</div><div class="day-detail">يوم العطلة</div></div>
+          <div class="day-dur">—</div>
+        </div>
+        <div class="day-row">
+          <div class="dot" style="background:var(--a3)"></div>
+          <div class="day-name">السبت</div>
+          <div class="day-info"><div class="day-type" style="color:var(--a3)">كارديو</div><div class="day-detail">مشي سريع / إليبتيكال</div></div>
+          <div class="day-dur">50 د</div>
+        </div>
+      </div>
+
+      <!-- Exercise tabs -->
+      <div style="padding-top:16px">
+        <div class="tabs" id="exTabs">
+          <button class="tab active" onclick="switchExTab(0)">صدر + ظهر</button>
+          <button class="tab" onclick="switchExTab(1)">أرجل + كتف</button>
+          <button class="tab" onclick="switchExTab(2)">ذراعين + كور</button>
+          <button class="tab" onclick="switchExTab(3)">كارديو</button>
+          <button class="tab" onclick="switchExTab(4)">تمارين الركبة</button>
+        </div>
+
+        <!-- Tab 0: Chest + Back -->
+        <div class="ex-tab-content" id="ext0">
+          <div class="ex-section">
+            <div class="ex-title" style="color:var(--a1)">🏋️ الصدر</div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">بنش بريس بالدمبل</div><div class="ex-detail">4 × 12 تكرار</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">كابل فلاي على الجهاز</div><div class="ex-detail">3 × 15 تكرار</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">ضغط – ركبة على الأرض</div><div class="ex-detail">3 × 12 تكرار</div></div><div class="ex-badge" style="background:rgba(251,191,36,.15);color:var(--w)">خفّف الركبة</div></div>
+          </div>
+          <div class="ex-section">
+            <div class="ex-title" style="color:var(--a2)">🦅 الظهر</div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">لات بول داون</div><div class="ex-detail">4 × 12 تكرار</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">كابل رو جالساً</div><div class="ex-detail">4 × 12 تكرار</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">دمبل رو أحادي</div><div class="ex-detail">3 × 10 لكل جانب</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+          </div>
+        </div>
+
+        <!-- Tab 1: Legs + Shoulder -->
+        <div class="ex-tab-content hidden" id="ext1">
+          <div class="alert-box" style="background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);margin-top:8px">
+            ⚠️ تجنب القرفصاء العميقة والانقضاء في البداية. ركز على تقوية الرباعية وأوتار الركبة.
+          </div>
+          <div class="ex-section">
+            <div class="ex-title" style="color:var(--a3)">🦵 أرجل آمنة للركبة</div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">ليج بريس 45° – ربع المدى فقط</div><div class="ex-detail">4 × 15</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">الأفضل</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">ليج إكستنشن – وزن خفيف</div><div class="ex-detail">3 × 15</div></div><div class="ex-badge" style="background:rgba(251,191,36,.15);color:var(--w)">حذر</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">ليج كيرل جالس</div><div class="ex-detail">4 × 12</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">كالف ريز (رفع الكعب)</div><div class="ex-detail">4 × 20</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">هيب ثراست</div><div class="ex-detail">3 × 15</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+          </div>
+          <div class="ex-section">
+            <div class="ex-title" style="color:var(--a1)">🏔️ كتف</div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">أوفر هيد بريس بالدمبل (جالس)</div><div class="ex-detail">4 × 12</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">لاترال ريز جانبي</div><div class="ex-detail">3 × 15</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Arms + Core -->
+        <div class="ex-tab-content hidden" id="ext2">
+          <div class="ex-section">
+            <div class="ex-title" style="color:var(--a1)">💪 بايسبس</div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">كيرل بالدمبل بديل</div><div class="ex-detail">4 × 12</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">هامر كيرل</div><div class="ex-detail">3 × 12</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+          </div>
+          <div class="ex-section">
+            <div class="ex-title" style="color:var(--a2)">🔱 ترايسبس</div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">تراسيبس بوش داون كابل</div><div class="ex-detail">4 × 12</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">سكال كراشرز بالدمبل</div><div class="ex-detail">3 × 10</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+          </div>
+          <div class="ex-section">
+            <div class="ex-title" style="color:var(--a3)">⚡ كور</div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">بلانك (لوح)</div><div class="ex-detail">3 × 40 ثانية</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">ممتاز</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">كرانشيز على الجهاز</div><div class="ex-detail">3 × 15</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">ديد باق – أسفل الظهر</div><div class="ex-detail">3 × 12</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">كابل وود شوب</div><div class="ex-detail">3 × 12 لكل جانب</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">آمن</div></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Cardio -->
+        <div class="ex-tab-content hidden" id="ext3">
+          <div class="alert-box" style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.2);margin-top:8px">
+            ✅ منخفض الصدمات دائماً. تجنب الجري تماماً. الأفضل: سباحة ودراجة وإليبتيكال.
+          </div>
+          <div class="ex-section">
+            <div class="ex-title" style="color:var(--a3)">✅ الخيارات المثلى</div>
+            <div class="ex-row"><div style="font-size:20px;width:28px;text-align:center">🏊</div><div style="flex:1"><div class="ex-name">سباحة حرة أو ظهر</div><div class="ex-detail">3-4 مرات · 30-45 دقيقة</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">الأفضل</div></div>
+            <div class="ex-row"><div style="font-size:20px;width:28px;text-align:center">🚴</div><div style="flex:1"><div class="ex-name">دراجة ثابتة</div><div class="ex-detail">3 مرات · 40-50 دقيقة</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">ممتاز</div></div>
+            <div class="ex-row"><div style="font-size:20px;width:28px;text-align:center">🏃</div><div style="flex:1"><div class="ex-name">إليبتيكال (القارب)</div><div class="ex-detail">3 مرات · 40 دقيقة</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">جيد جداً</div></div>
+            <div class="ex-row"><div style="font-size:20px;width:28px;text-align:center">🚶</div><div style="flex:1"><div class="ex-name">مشي سريع – أرض مستوية</div><div class="ex-detail">يومياً · 30-45 دقيقة</div></div><div class="ex-badge" style="background:rgba(56,189,248,.15);color:var(--a1)">مناسب</div></div>
+          </div>
+          <div class="ex-section">
+            <div class="ex-title" style="color:var(--d)">❌ ممنوع للركبة</div>
+            <div class="ex-row"><div style="font-size:20px;width:28px;text-align:center">⛔</div><div style="flex:1"><div class="ex-name">الجري والركض</div><div class="ex-detail">ضغط × 7 على الركبة</div></div><div class="ex-badge" style="background:rgba(248,113,113,.15);color:var(--d)">ممنوع</div></div>
+            <div class="ex-row"><div style="font-size:20px;width:28px;text-align:center">⛔</div><div style="flex:1"><div class="ex-name">القفز / البربيز / الهوب</div><div class="ex-detail">صدمات عالية جداً</div></div><div class="ex-badge" style="background:rgba(248,113,113,.15);color:var(--d)">ممنوع</div></div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Knee -->
+        <div class="ex-tab-content hidden" id="ext4">
+          <div class="alert-box" style="background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);margin-top:8px">
+            🦴 ابدأ بدون وزن. توقف فوراً عند أي ألم. الهدف: تقوية العضلات حول الركبة لتقليل الضغط على المفصل.
+          </div>
+          <div class="ex-section">
+            <div class="ex-title" style="color:var(--w)">🔑 تمارين علاجية – يومياً</div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">رفع الرجل المستقيمة</div><div class="ex-detail">3 × 15 – مستلقياً</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">يقوي الرباعية</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">وول سيت – جدار</div><div class="ex-detail">3 × 45-60 ثانية</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">ممتاز</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">إطالة الرباعية</div><div class="ex-detail">30 ث × 3 لكل رجل</div></div><div class="ex-badge" style="background:rgba(56,189,248,.15);color:var(--a1)">يخفف التوتر</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">إطالة أوتار الركبة</div><div class="ex-detail">30 ث × 3 لكل رجل</div></div><div class="ex-badge" style="background:rgba(56,189,248,.15);color:var(--a1)">ضروري</div></div>
+            <div class="ex-row"><div style="flex:1"><div class="ex-name">كلام شيل</div><div class="ex-detail">3 × 15 لكل جانب</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">يقوي الورك</div></div>
+          </div>
+          <div class="alert-box" style="background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.15)">
+            💡 <strong>الكولاجين 10جم/يوم + فيتامين C</strong> قد يدعم صحة الغضاريف. استشر طبيبك.
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /s2 -->
+
+    <!-- ══════════ SCREEN 3: PROGRESS ══════════ -->
+    <div class="screen" id="s3">
+
+      <div class="sec-hd">📅 خطة التقدم</div>
+      <div class="sec-sub">6 أشهر · 20 كجم · العضلات محفوظة</div>
+
+      <!-- Bar chart -->
+      <div class="card">
+        <div class="tag" style="background:rgba(129,140,248,.15);color:var(--a2)">مسار الوزن المتوقع</div>
+        <div class="bar-chart">
+          <div class="bar-col"><div class="bar-lbl">120</div><div class="bar" style="height:66px;background:var(--d)"></div></div>
+          <div class="bar-col"><div class="bar-lbl">117</div><div class="bar" style="height:58px;background:var(--w)"></div></div>
+          <div class="bar-col"><div class="bar-lbl">113</div><div class="bar" style="height:50px;background:var(--w)"></div></div>
+          <div class="bar-col"><div class="bar-lbl">106</div><div class="bar" style="height:38px;background:var(--a2)"></div></div>
+          <div class="bar-col"><div class="bar-lbl">103</div><div class="bar" style="height:30px;background:var(--a1)"></div></div>
+          <div class="bar-col"><div class="bar-lbl">100🎯</div><div class="bar" style="height:22px;background:var(--a3)"></div></div>
+        </div>
+        <div class="bar-xlbl"><span>البداية</span><span>ش2</span><span>ش3</span><span>ش4-5</span><span>ش5</span><span>الهدف</span></div>
+      </div>
+
+      <!-- Timeline -->
+      <div style="padding:12px 0 0">
+        <div style="font-size:14px;font-weight:800;padding:0 16px;margin-bottom:12px">الخطة الشهرية</div>
+        <div class="tl-wrap">
+          <div class="tl-line"></div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--a1)"></div>
+            <div class="tl-month" style="color:var(--a1)">الشهر الأول · يونيو</div>
+            <div class="tl-target">120 → 117 كجم</div>
+            <div class="tl-loss" style="background:rgba(56,189,248,.15);color:var(--a1)">-3 كجم</div>
+            <div class="tl-desc">بناء العادات. 3 أيام قوة + يومان كارديو. تمارين الركبة العلاجية يومياً. التركيز على إتقان الحركات.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:#60a5fa"></div>
+            <div class="tl-month" style="color:#60a5fa">الشهر الثاني · يوليو</div>
+            <div class="tl-target">117 → 113.5 كجم</div>
+            <div class="tl-loss" style="background:rgba(96,165,250,.15);color:#60a5fa">-3.5 كجم</div>
+            <div class="tl-desc">زيادة شدة الكارديو. HIIT خفيف على الدراجة (30 ث شدة / 90 ث خفيف). رفع الأوزان تدريجياً.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--a2)"></div>
+            <div class="tl-month" style="color:var(--a2)">الشهران 3-4 · أغسطس-سبتمبر</div>
+            <div class="tl-target">113.5 → 106 كجم</div>
+            <div class="tl-loss" style="background:rgba(129,140,248,.15);color:var(--a2)">-7.5 كجم</div>
+            <div class="tl-desc">الأشهر الأقوى. خمسة أيام تدريب. كارديو 50+ دقيقة. قياس كتلة العضلات لضمان المحافظة عليها.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--w)"></div>
+            <div class="tl-month" style="color:var(--w)">الشهر الخامس · أكتوبر</div>
+            <div class="tl-target">106 → 103 كجم</div>
+            <div class="tl-loss" style="background:rgba(251,191,36,.15);color:var(--w)">-3 كجم</div>
+            <div class="tl-desc">قد يتباطأ الفقدان. غيّر ترتيب التمارين. راجع الخطة الغذائية مع متخصص.</div>
+          </div>
+          <div class="tl-item" style="padding-bottom:4px">
+            <div class="tl-dot" style="background:var(--a3)"></div>
+            <div class="tl-month" style="color:var(--a3)">الشهر السادس · نوفمبر</div>
+            <div class="tl-target">103 → 100 كجم 🎯</div>
+            <div class="tl-loss" style="background:rgba(52,211,153,.15);color:var(--a3)">-3 كجم</div>
+            <div class="tl-desc">الهدف! العضلات محفوظة. الدهون: 34% → 22%. بداية مرحلة الصيانة.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Supplements -->
+      <div style="font-size:16px;font-weight:900;padding:16px 16px 8px">💊 المكملات الغذائية</div>
+      <div class="alert-box" style="background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);margin-bottom:8px">
+        ⚠️ استشر طبيبك قبل البدء بأي مكمل
+      </div>
+      <div class="sup-row"><div class="sup-icon">🥛</div><div style="flex:1"><div class="sup-name">واي بروتين Isolate</div><div class="sup-dose">40جم بعد التمرين</div></div><div class="ex-badge" style="background:rgba(56,189,248,.15);color:var(--a1)">أساسي</div></div>
+      <div class="sup-row"><div class="sup-icon">💪</div><div style="flex:1"><div class="sup-name">كرياتين مونوهيدرات</div><div class="sup-dose">5جم يومياً</div></div><div class="ex-badge" style="background:rgba(56,189,248,.15);color:var(--a1)">أساسي</div></div>
+      <div class="sup-row"><div class="sup-icon">🦴</div><div style="flex:1"><div class="sup-name">كولاجين + فيتامين C</div><div class="sup-dose">10جم صباحاً – للركبة</div></div><div class="ex-badge" style="background:rgba(251,191,36,.15);color:var(--w)">للركبة</div></div>
+      <div class="sup-row"><div class="sup-icon">☀️</div><div style="flex:1"><div class="sup-name">فيتامين D3 + K2</div><div class="sup-dose">2000-5000 وحدة</div></div><div class="ex-badge" style="background:rgba(129,140,248,.15);color:var(--a2)">داعم</div></div>
+      <div class="sup-row"><div class="sup-icon">🐟</div><div style="flex:1"><div class="sup-name">أوميجا 3</div><div class="sup-dose">2-3جم يومياً</div></div><div class="ex-badge" style="background:rgba(129,140,248,.15);color:var(--a2)">داعم</div></div>
+      <div class="sup-row"><div class="sup-icon">🧂</div><div style="flex:1"><div class="sup-name">المغنيسيوم</div><div class="sup-dose">400مج مساءً</div></div><div class="ex-badge" style="background:rgba(52,211,153,.15);color:var(--a3)">داعم</div></div>
+
+      <div class="alert-box" style="background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2)">
+        <div class="alert-title" style="color:var(--d)">⛔ تجنب مع ارتجاع المريء</div>
+        الكافيين / بري وركاوت · سيترولين مالات الحامضي · BCAA بالنكهات الحمضية · أي مكمل يحتوي نعناع أو ليمون
+      </div>
+
+      <!-- Sleep -->
+      <div class="card" style="border-color:rgba(129,140,248,.3);margin-bottom:16px">
+        <div class="tag" style="background:rgba(129,140,248,.15);color:var(--a2)">😴 النوم والتعافي</div>
+        <div style="font-size:13px;color:var(--mu);line-height:1.75">
+          <strong>7 ساعات نوم إلزامية</strong> (11 م → 6 ص)<br>
+          النوم = وقت بناء العضلات وإفراز هرمون النمو<br>
+          رأس السرير مرفوع <strong style="color:var(--a2)">15-20 سم</strong> لتقليل ارتجاع المريء ليلاً<br>
+          لا أكل قبل النوم بأقل من <strong style="color:var(--w)">3 ساعات</strong>
+        </div>
+      </div>
+
+    </div><!-- /s3 -->
+
+  </div><!-- /screens -->
+
+  <!-- Bottom Nav -->
+  <nav id="nav">
+    <button class="nav-btn active" onclick="goTo(0)">
+      <div class="nav-icon">🏠</div><div class="nav-label">الرئيسية</div><div class="nav-bar"></div>
+    </button>
+    <button class="nav-btn" onclick="goTo(1)">
+      <div class="nav-icon">🥗</div><div class="nav-label">التغذية</div><div class="nav-bar"></div>
+    </button>
+    <button class="nav-btn" onclick="goTo(2)">
+      <div class="nav-icon">🏋️</div><div class="nav-label">التمرين</div><div class="nav-bar"></div>
+    </button>
+    <button class="nav-btn" onclick="goTo(3)">
+      <div class="nav-icon">📅</div><div class="nav-label">التقدم</div><div class="nav-bar"></div>
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<script>
+// ── Navigation ──
+function goTo(i) {
+  document.querySelectorAll('.screen').forEach((s,j) => s.classList.toggle('active', j===i));
+  document.querySelectorAll('.nav-btn').forEach((b,j) => b.classList.toggle('active', j===i));
+}
+
+// ── Exercise tabs ──
+function switchExTab(i) {
+  document.querySelectorAll('.ex-tab-content').forEach((c,j) => c.classList.toggle('hidden', j!==i));
+  document.querySelectorAll('#exTabs .tab').forEach((t,j) => t.classList.toggle('active', j===i));
+}
+
+// ── GERD Accordion ──
+function toggleAccordion(hd) {
+  const body = hd.parentElement.querySelector('.accordion-body');
+  const arrow = hd.querySelector('span:last-child');
+  body.classList.toggle('hidden');
+  arrow.textContent = body.classList.contains('hidden') ? '▼' : '▲';
+}
+</script>
+</body>
+</html>
